@@ -405,7 +405,7 @@ Response `200`:
   "success": true,
   "message": "Daftar kategori berhasil diambil",
   "data": [
-    { "id_kategori": 1, "nama": "Tenda dan Shelter" }
+    { "id_kategori": 1, "nama": "Tenda dan Shelter", "icon_name": "tent" }
   ]
 }
 ```
@@ -988,12 +988,13 @@ Menambah kategori baru. Identitas Admin diambil dari JWT; body tidak memuat
 Body JSON:
 
 ```json
-{ "nama": "Peralatan Memasak" }
+{ "nama": "Peralatan Memasak", "icon_name": "utensils" }
 ```
 
 Validasi:
 
 - `nama` wajib diisi, maksimal 100 karakter.
+- `icon_name` wajib diisi, maksimal 50 karakter.
 - Spasi di awal/akhir dipangkas sebelum disimpan, sehingga `"  Tenda  "`
   tersimpan sebagai `"Tenda"`.
 - Nilai yang hanya berisi spasi ditolak `400` (sama seperti nama kosong).
@@ -1004,7 +1005,7 @@ Response `201`:
 {
   "success": true,
   "message": "Kategori berhasil ditambahkan",
-  "data": { "id_kategori": 6, "nama": "Peralatan Memasak" }
+  "data": { "id_kategori": 6, "nama": "Peralatan Memasak", "icon_name": "utensils" }
 }
 ```
 
@@ -1019,12 +1020,12 @@ Error:
 
 ### 5.29 PATCH `/api/categories/:id` (admin) (juga menerima PUT)
 
-Mengubah nama kategori. Hanya field `nama` yang diterima.
+Mengubah nama dan/atau ikon kategori. Minimal satu field harus diisi.
 
 Body JSON:
 
 ```json
-{ "nama": "Peralatan Masak" }
+{ "nama": "Peralatan Masak", "icon_name": "utensils" }
 ```
 
 Response `200`:
@@ -1033,7 +1034,7 @@ Response `200`:
 {
   "success": true,
   "message": "Kategori berhasil diperbarui",
-  "data": { "id_kategori": 6, "nama": "Peralatan Masak" }
+  "data": { "id_kategori": 6, "nama": "Peralatan Masak", "icon_name": "utensils" }
 }
 ```
 

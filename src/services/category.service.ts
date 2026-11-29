@@ -4,6 +4,7 @@ import { AppError } from "../utils/app-error.ts";
 export interface CategoryRecord {
   id_kategori: number;
   nama: string;
+  icon_name: string;
 }
 
 // Kode error PostgreSQL: 23505 = unique_violation, 23503 = foreign_key_violation,
@@ -19,7 +20,7 @@ function hasDatabaseCode(error: unknown, ...codes: string[]): boolean {
 
 export async function findAllCategories(): Promise<CategoryRecord[]> {
   const { rows } = await pool.query<CategoryRecord>(
-    `SELECT id_kategori, nama
+    `SELECT id_kategori, nama, icon_name
      FROM categories
      ORDER BY id_kategori ASC`,
   );
@@ -31,7 +32,7 @@ export async function findCategoryById(
   id: number,
 ): Promise<CategoryRecord | null> {
   const { rows } = await pool.query<CategoryRecord>(
-    `SELECT id_kategori, nama
+    `SELECT id_kategori, nama, icon_name
      FROM categories
      WHERE id_kategori = $1
      LIMIT 1`,
@@ -63,13 +64,16 @@ export async function countItemsInCategory(id: number): Promise<number> {
   return rows[0]?.total ?? 0;
 }
 
-export async function createCategory(nama: string): Promise<CategoryRecord> {
+export async function createCategory(
+  nama: string,
+  iconName: string,
+): Promise<CategoryRecord> {
   try {
     const { rows } = await pool.query<CategoryRecord>(
-      `INSERT INTO categories (nama)
-       VALUES ($1)
-       RETURNING id_kategori, nama`,
-      [nama],
+      `INSERT INTO categories (nama, icon_name)
+       VALUES ($1, $2)
+       RETURNING id_kategori, nama, icon_name`,
+      [nama, iconName],
     );
 
     return rows[0];
@@ -84,15 +88,34 @@ export async function createCategory(nama: string): Promise<CategoryRecord> {
 
 export async function updateCategory(
   id: number,
-  nama: string,
+  input: { nama?: string; icon_name?: string },
 ): Promise<CategoryRecord | null> {
+  const fields: string[] = [];
+  const values: unknown[] = [];
+  let idx = 1;
+
+  if (input.nama !== undefined) {
+    fields.push(`nama = $${idx++}`);
+    values.push(input.nama);
+  }
+
+  if (input.icon_name !== undefined) {
+    fields.push(`icon_name = $${idx++}`);
+    values.push(input.icon_name);
+  }
+
+  if (fields.length === 0) {
+    return findCategoryById(id);
+  }
+
+  values.push(id);
   try {
     const { rows } = await pool.query<CategoryRecord>(
       `UPDATE categories
-       SET nama = $1
-       WHERE id_kategori = $2
-       RETURNING id_kategori, nama`,
-      [nama, id],
+       SET ${fields.join(", ")}
+       WHERE id_kategori = $${idx}
+       RETURNING id_kategori, nama, icon_name`,
+      values,
     );
 
     return rows[0] ?? null;
