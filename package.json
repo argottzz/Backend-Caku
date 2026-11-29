@@ -11,6 +11,7 @@
     "seed": "npx tsx src/scripts/seed.ts",
     "test": "npx tsx --test tests/replacement.test.ts tests/item-validation.test.ts tests/category-validation.test.ts tests/rental-status-validation.test.ts",
     "verify:categories": "npx tsx src/scripts/verify-categories.ts",
+    "verify:settings": "npx tsx src/scripts/verify-settings.ts",
     "verify:features": "npx tsx src/scripts/verify-features.ts"
   },
   "keywords": [],
