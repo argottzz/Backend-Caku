@@ -9,6 +9,10 @@ const router = Router();
 // dapat dibaca semua pengguna yang sudah login.
 router.get("/", verifyToken, categoryController.findAll);
 
+// Daftar ikon untuk form kategori. Sama seperti daftar kategori, dapat dibaca
+// semua pengguna yang sudah login; pengelolaannya tetap milik Admin.
+router.get("/icons", verifyToken, categoryController.findIcons);
+
 router.post(
   "/",
   verifyToken,

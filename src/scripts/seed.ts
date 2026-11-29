@@ -2,19 +2,24 @@ import bcrypt from "bcryptjs";
 import pool from "../db/index.ts";
 import { env } from "../config/env.ts";
 
+// `icon_name` wajib diisi karena kolomnya NOT NULL, dan ikon setiap kategori
+// awal dipilih agar sesuai dengan isinya (lihat daftar pilihan pada
+// GET /api/categories/icons).
 const categories = [
-  "Tenda dan Shelter",
-  "Perlengkapan Tidur",
-  "Peralatan Masak dan Makan",
-  "Penerangan dan Listrik",
-  "Tas dan Perlengkapan Pendukung",
+  { nama: "Tenda dan Shelter", icon_name: "tent" },
+  { nama: "Perlengkapan Tidur", icon_name: "bed" },
+  { nama: "Peralatan Masak dan Makan", icon_name: "cook" },
+  { nama: "Penerangan dan Listrik", icon_name: "fire" },
+  { nama: "Tas dan Perlengkapan Pendukung", icon_name: "backpack" },
 ];
 
 async function seedCategories(): Promise<void> {
-  for (const nama of categories) {
+  for (const kategori of categories) {
     await pool.query(
-      "INSERT INTO categories (nama) VALUES ($1) ON CONFLICT (nama) DO NOTHING",
-      [nama],
+      `INSERT INTO categories (nama, icon_name)
+       VALUES ($1, $2)
+       ON CONFLICT (nama) DO NOTHING`,
+      [kategori.nama, kategori.icon_name],
     );
   }
 

@@ -6,12 +6,13 @@ Dibangun dengan **Node.js + Express 5 + TypeScript + PostgreSQL**.
 ## Fitur
 
 - Autentikasi JWT dengan dua role: `admin` dan `customer`
-- CRUD kategori (khusus Admin; kategori yang masih dipakai barang tidak dapat dihapus)
+- CRUD kategori dengan ikon (`icon_name`), termasuk daftar pilihan ikon untuk form kategori (khusus Admin; kategori yang masih dipakai barang tidak dapat dihapus)
 - CRUD barang dengan upload gambar ke Cloudinary
 - Foto profil customer dan admin (upload/ganti/hapus)
 - Harga asli barang dan snapshot saat transaksi untuk penggantian barang hilang
 - Pengajuan penyewaan dengan upload bukti transfer ke Cloudinary
-- Verifikasi dan perubahan status transaksi
+- Pembayaran transfer atau QR, dengan data rekening yang dapat diubah Admin
+- Verifikasi dan perubahan status transaksi, termasuk alasan penolakan
 - Proses pengembalian dengan perhitungan denda dan pencatatan penggantian
 - Laporan transaksi dan pendapatan
 - Pengajuan menjadi admin oleh customer dan pemeriksaan oleh admin (tanpa tabel baru)

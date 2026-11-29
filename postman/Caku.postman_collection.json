@@ -126,7 +126,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Customer Pengujian\",\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"CustomerBaru123!\"\n}",
+              "raw": "{\n  \"nama\": \"Customer Pengujian\",\n  \"email\": \"{{registerEmail}}\",\n  \"phone_number\": \"081234567890\",\n  \"password\": \"CustomerBaru123!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -372,6 +372,11 @@
                   "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
                   "const body = pm.response.json();",
                   "pm.test('Berisi kategori', function () { pm.expect(body.data.length).to.be.above(0); });",
+                  "pm.test('Setiap kategori memiliki icon_name', function () {",
+                  "  body.data.forEach(function (kategori) {",
+                  "    pm.expect(kategori.icon_name).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "});",
                   "if (body.data.length > 0) { pm.collectionVariables.set('kategoriId', body.data[0].id_kategori); }"
                 ]
               }
@@ -408,6 +413,7 @@
                   "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
                   "const body = pm.response.json();",
                   "pm.test('Nama kategori terisi', function () { pm.expect(body.data.nama).to.be.a('string'); });",
+                  "pm.test('Ikon kategori tersimpan', function () { pm.expect(body.data.icon_name).to.eql('box'); });",
                   "pm.test('Id kategori berupa angka', function () { pm.expect(body.data.id_kategori).to.be.a('number'); });",
                   "pm.collectionVariables.set('kategoriBaruId', body.data.id_kategori);",
                   "pm.collectionVariables.set('kategoriNama', body.data.nama);"
@@ -429,7 +435,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Kategori Uji {{$timestamp}}\"\n}",
+              "raw": "{\n  \"nama\": \"Kategori Uji {{$timestamp}}\",\n  \"icon_name\": \"box\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -476,7 +482,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"{{kategoriNama}}\"\n}",
+              "raw": "{\n  \"nama\": \"{{kategoriNama}}\",\n  \"icon_name\": \"box\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -523,7 +529,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"   \"\n}",
+              "raw": "{\n  \"nama\": \"   \",\n  \"icon_name\": \"box\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -569,7 +575,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Kategori Ilegal Customer\"\n}",
+              "raw": "{\n  \"nama\": \"Kategori Ilegal Customer\",\n  \"icon_name\": \"box\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -618,7 +624,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Kategori Uji Diubah {{$timestamp}}\"\n}",
+              "raw": "{\n  \"nama\": \"Kategori Uji Diubah {{$timestamp}}\",\n  \"icon_name\": \"tent\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -665,7 +671,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Kategori Hantu\"\n}",
+              "raw": "{\n  \"nama\": \"Kategori Hantu\",\n  \"icon_name\": \"box\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1511,6 +1517,207 @@
               ]
             }
           }
+        },
+        {
+          "name": "Ajukan Rental untuk Ditolak",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('rentalRejectId', pm.response.json().data.id_rental);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "tanggal_mulai",
+                  "value": "{{tanggalMulai}}",
+                  "type": "text"
+                },
+                {
+                  "key": "tanggal_selesai",
+                  "value": "{{tanggalSelesai}}",
+                  "type": "text"
+                },
+                {
+                  "key": "items",
+                  "value": "[{\"id_items\":{{itemId}},\"jumlah\":1}]",
+                  "type": "text"
+                },
+                {
+                  "key": "bukti_transfer",
+                  "type": "file",
+                  "src": "{{buktiPath}}"
+                },
+                {
+                  "key": "identity_image",
+                  "type": "file",
+                  "src": "{{buktiPath}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rentals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rentals"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tolak Rental Tanpa Alasan (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "const issues = JSON.stringify(pm.response.json().error);",
+                  "pm.test('Alasan penolakan wajib diisi', function () { pm.expect(issues).to.include('Alasan penolakan wajib diisi'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"rejected\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rentals/{{rentalRejectId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rentals",
+                "{{rentalRejectId}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tolak Rental dengan Alasan (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Status rejected', function () { pm.expect(body.data.status).to.eql('rejected'); });",
+                  "pm.test('Alasan penolakan tersimpan', function () { pm.expect(body.data.rejection_reason).to.eql('Bukti transfer tidak valid'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"rejected\",\n  \"rejection_reason\": \"Bukti transfer tidak valid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rentals/{{rentalRejectId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rentals",
+                "{{rentalRejectId}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Rental Setelah Ditolak",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json().data;",
+                  "pm.test('rejection_reason ikut dikembalikan', function () { pm.expect(data.rejection_reason).to.eql('Bukti transfer tidak valid'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rentals/{{rentalRejectId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rentals",
+                "{{rentalRejectId}}"
+              ]
+            }
+          }
         }
       ]
     },
@@ -1928,7 +2135,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Pemohon Admin\",\n  \"email\": \"{{pemohonEmail}}\",\n  \"password\": \"PemohonCaku123!\"\n}",
+              "raw": "{\n  \"nama\": \"Pemohon Admin\",\n  \"email\": \"{{pemohonEmail}}\",\n  \"phone_number\": \"081298765432\",\n  \"password\": \"PemohonCaku123!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2291,6 +2498,142 @@
               "path": [
                 "api",
                 "admin-applications"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pengaturan",
+      "item": [
+        {
+          "name": "Ambil Data Rekening",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Memuat tiga field rekening', function () {",
+                  "  pm.expect(data).to.have.all.keys('bank_name', 'bank_account_number', 'bank_account_holder');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/settings/payment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "settings",
+                "payment"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah Data Rekening (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Nama bank tersimpan', function () { pm.expect(data.bank_name).to.eql('Bank BCA'); });",
+                  "pm.test('Nomor rekening tersimpan', function () { pm.expect(data.bank_account_number).to.eql('1234567890'); });",
+                  "pm.test('Pemilik rekening tersimpan', function () { pm.expect(data.bank_account_holder).to.eql('Caku Rental'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bank_name\": \"Bank BCA\",\n  \"bank_account_number\": \"1234567890\",\n  \"bank_account_holder\": \"Caku Rental\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/settings/payment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "settings",
+                "payment"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah Data Rekening dengan Token Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bank_name\": \"Bank BCA\",\n  \"bank_account_number\": \"1234567890\",\n  \"bank_account_holder\": \"Caku Rental\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/settings/payment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "settings",
+                "payment"
               ]
             }
           }

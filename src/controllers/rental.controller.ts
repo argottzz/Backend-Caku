@@ -227,7 +227,11 @@ class RentalController {
         });
       }
 
-      const rental = await updateRentalStatus(id, validation.data.status);
+      const rental = await updateRentalStatus(
+        id,
+        validation.data.status,
+        validation.data.rejection_reason,
+      );
 
       return res.json({
         success: true,

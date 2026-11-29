@@ -300,7 +300,7 @@ barang hilang.
 
 ## 5. Endpoint
 
-Ringkasan 31 endpoint:
+Ringkasan 34 endpoint:
 
 | No | Method | Endpoint | Akses |
 | -- | ------ | -------- | ----- |
@@ -335,9 +335,12 @@ Ringkasan 31 endpoint:
 | 29 | PATCH/PUT | `/api/categories/:id` | Admin |
 | 30 | DELETE | `/api/categories/:id` | Admin |
 | 31 | POST | `/api/rentals/pay-qr` | Auth |
+| 32 | GET | `/api/categories/icons` | Auth |
+| 33 | GET | `/api/settings/payment` | Publik |
+| 34 | PUT | `/api/settings/payment` | Admin |
 
 Endpoint kategori ditambahkan setelah implementasi CRUD, sehingga penomoran
-tabel tetap dipertahankan dan bagiannya dijelaskan pada 5.28–5.30.
+tabel tetap dipertahankan dan bagiannya dijelaskan pada 5.28–5.31.
 
 ---
 
@@ -524,6 +527,7 @@ Response `200` + `pagination`. Ringkasan tiap rental:
   "status": "pending",
   "kondisi_pengembalian": null,
   "catatan_pengembalian": null,
+  "rejection_reason": null,
   "jumlah_item": 2,
   "total_sewa": "360000.00",
   "hari_terlambat": 0,
@@ -631,16 +635,46 @@ Body JSON:
 { "status": "approved" }
 ```
 
-Nilai yang diterima: `approved`, `ongoing`, `rejected`.
+Untuk penolakan, sertakan `rejection_reason`:
+
+```json
+{ "status": "rejected", "rejection_reason": "Bukti transfer tidak valid" }
+```
+
+Nilai yang diterima: `approved`, `ongoing`, `rejected`. `rejection_reason` wajib
+saat `status = rejected` (maks. 500 karakter) dan diabaikan (disimpan `NULL`)
+pada status lain.
 
 | Dari | Ke | Syarat |
 | ---- | -- | ------ |
 | `pending` | `approved` | Stok divalidasi ulang lalu dikurangi |
-| `pending` | `rejected` | — |
+| `pending` | `rejected` | `rejection_reason` wajib diisi |
 | `approved` | `ongoing` | — |
 
 Transisi lain → `409`, termasuk approve dua kali.
 Stok tidak mencukupi saat approve → `409` dan transaksi dibatalkan.
+Menolak tanpa `rejection_reason` → `400` dengan pesan
+`Alasan penolakan wajib diisi saat status ditolak`.
+
+`rejection_reason` disimpan pada kolom `rentals.rejection_reason` dan ikut
+dikembalikan oleh `GET /api/rentals`, `GET /api/rentals/:id`, serta response
+endpoint ini, sehingga aplikasi dapat menampilkan alasan penolakan pada riwayat
+pesanan customer. Nilainya `null` untuk transaksi yang tidak ditolak.
+
+Response `200`:
+
+```json
+{
+  "success": true,
+  "message": "Status rental berhasil diperbarui",
+  "data": {
+    "id_rental": 12,
+    "status": "rejected",
+    "rejection_reason": "Bukti transfer tidak valid",
+    "...": "field lain sama seperti GET /api/rentals/:id"
+  }
+}
+```
 
 ---
 
@@ -998,6 +1032,9 @@ Validasi:
 - Spasi di awal/akhir dipangkas sebelum disimpan, sehingga `"  Tenda  "`
   tersimpan sebagai `"Tenda"`.
 - Nilai yang hanya berisi spasi ditolak `400` (sama seperti nama kosong).
+- Nilai `icon_name` yang disarankan tersedia pada
+  `GET /api/categories/icons`. Kolomnya tidak dibatasi ke daftar itu agar
+  ikon lain tetap dapat dipakai; lihat 5.31.
 
 Response `201`:
 
@@ -1083,6 +1120,122 @@ Error:
 - `403` — role bukan `admin`.
 - `404` — kategori tidak ditemukan.
 - `409` — kategori masih digunakan oleh barang.
+
+---
+
+### 5.31 GET `/api/categories/icons`
+
+Daftar pilihan ikon untuk form kategori pada aplikasi. Dipakai saat Admin
+menambah atau mengubah kategori, sehingga aplikasi tidak perlu menyimpan
+salinan daftar sendiri.
+
+Dapat dibaca semua pengguna yang sudah login, sama seperti
+`GET /api/categories`. Tanpa token → `401`.
+
+Response `200`:
+
+```json
+{
+  "success": true,
+  "message": "Daftar ikon kategori berhasil diambil",
+  "data": [
+    { "icon_name": "tent", "label": "Tenda" },
+    { "icon_name": "bed", "label": "Perlengkapan Tidur" },
+    { "icon_name": "cook", "label": "Peralatan Masak" }
+  ]
+}
+```
+
+Daftar saat ini berisi 13 pilihan: `tent`, `bed`, `cook`, `utensils`, `fire`,
+`flashlight`, `backpack`, `clothes`, `water`, `hiking`, `box`,
+`medical_services`, dan `grid_view`.
+
+`icon_name` pada `POST`/`PATCH /api/categories` **tidak dibatasi** ke daftar
+ini. Nilai lain tetap diterima selama berupa teks 1–50 karakter. Pembatasan
+ketat sengaja dihindari karena:
+
+- kategori yang sudah ada dapat memiliki ikon di luar daftar;
+- penambahan ikon baru cukup mengubah daftar ini tanpa migration;
+- `grid_view` tetap menjadi default kolom di database.
+
+Konsekuensinya, aplikasi perlu menyediakan ikon cadangan untuk `icon_name`
+yang tidak dikenali, agar kategori lama tetap tampil wajar.
+
+---
+
+### 5.32 GET `/api/settings/payment` (publik)
+
+Mengambil data rekening pembayaran yang ditampilkan pada halaman pembayaran
+customer. Tidak memerlukan token karena dipakai sebelum customer login pada
+beberapa alur (mis. halaman instruksi transfer).
+
+Data dibaca dari tabel `app_settings` (`bank_name`, `bank_account_number`,
+`bank_account_holder`). Bila baris belum pernah diisi, ketiga field
+dikembalikan sebagai string kosong — bukan `null` — sehingga aplikasi dapat
+memeriksa `bank_account_number === ""` untuk menandai rekening belum diatur.
+
+Response `200`:
+
+```json
+{
+  "success": true,
+  "message": "Pengaturan pembayaran berhasil diambil",
+  "data": {
+    "bank_name": "Bank BCA",
+    "bank_account_number": "1234567890",
+    "bank_account_holder": "Caku Rental"
+  }
+}
+```
+
+---
+
+### 5.33 PUT `/api/settings/payment` (admin)
+
+Mengubah data rekening pembayaran. Ketiga field wajib dikirim sekaligus agar
+data rekening tidak pernah setengah terisi.
+
+Body JSON:
+
+```json
+{
+  "bank_name": "Bank BCA",
+  "bank_account_number": "1234567890",
+  "bank_account_holder": "Caku Rental"
+}
+```
+
+Validasi:
+
+- `bank_name` wajib, 1–100 karakter.
+- `bank_account_number` wajib, 1–50 karakter (angka dan pemisah seperti `-`
+  diperbolehkan, disimpan apa adanya setelah dipangkas).
+- `bank_account_holder` wajib, 1–100 karakter.
+- Spasi di awal/akhir dipangkas.
+
+Response `200`:
+
+```json
+{
+  "success": true,
+  "message": "Pengaturan pembayaran berhasil diperbarui",
+  "data": {
+    "bank_name": "Bank BCA",
+    "bank_account_number": "1234567890",
+    "bank_account_holder": "Caku Rental"
+  }
+}
+```
+
+Error:
+
+- `400` — ada field kosong, hanya spasi, atau melebihi batas karakter.
+- `401` — token tidak ada / tidak valid.
+- `403` — role bukan `admin`.
+
+Perubahan langsung terlihat pada `GET /api/settings/payment`.
+
+---
 
 ---
 

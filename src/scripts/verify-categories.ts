@@ -119,11 +119,14 @@ async function createUser(
   role: "admin" | "customer",
 ): Promise<number> {
   const hash = await bcrypt.hash(password, 4);
+  // `users.phone_number` wajib dan unik, jadi setiap pengguna uji memakai
+  // nomor sendiri yang diturunkan dari timestamp.
+  const phone = `08${String(stamp).slice(-9)}${userIds.length}`;
   const { rows } = await pool.query<{ id_user: number }>(
-    `INSERT INTO users (nama, email, password_hash, role)
-     VALUES ($1, $2, $3, $4::role_type)
+    `INSERT INTO users (nama, email, password_hash, role, phone_number)
+     VALUES ($1, $2, $3, $4::role_type, $5)
      RETURNING id_user`,
-    [nama, email, hash, role],
+    [nama, email, hash, role, phone],
   );
   userIds.push(rows[0].id_user);
   return rows[0].id_user;
@@ -188,6 +191,23 @@ async function main() {
     const result = await api("/api/categories", { token: customerToken });
     assert.equal(result.status, 200, JSON.stringify(result.body));
     assert.ok(Array.isArray(result.body.data));
+  });
+
+  await check("GET /api/categories/icons tanpa token ditolak 401", async () => {
+    const result = await api("/api/categories/icons");
+    assert.equal(result.status, 401, JSON.stringify(result.body));
+  });
+
+  await check("Daftar ikon kategori tersedia bagi pengguna yang login", async () => {
+    const result = await api("/api/categories/icons", { token: customerToken });
+    assert.equal(result.status, 200, JSON.stringify(result.body));
+    assert.ok(Array.isArray(result.body.data));
+    assert.ok(result.body.data.length > 0);
+
+    const tent = result.body.data.find(
+      (icon: { icon_name: string }) => icon.icon_name === "tent",
+    );
+    assert.equal(tent?.label, "Tenda");
   });
 
   // ================= CREATE =================
