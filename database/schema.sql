@@ -95,7 +95,7 @@ CREATE TABLE users (
 CREATE TABLE categories (
     id_kategori INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nama VARCHAR(100) UNIQUE NOT NULL,
-    icon_name VARCHAR(50) NOT NULL
+    icon_name VARCHAR(50) DEFAULT 'grid_view' NOT NULL
 );
 
 CREATE TABLE items (
@@ -149,6 +149,7 @@ CREATE TABLE rentals (
     status rental_status DEFAULT 'pending' NOT NULL,
     kondisi_pengembalian return_condition,
     catatan_pengembalian TEXT,
+    rejection_reason TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_rentals_users
@@ -267,3 +268,10 @@ ON rental_details (id_items);
 
 CREATE INDEX idx_rental_replacements_status
 ON rental_replacements (status);
+
+-- Pengaturan aplikasi (key-value), dipakai untuk data rekening pembayaran.
+CREATE TABLE app_settings (
+    key VARCHAR(50) PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

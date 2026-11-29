@@ -114,12 +114,27 @@ export const rentalQuerySchema = z.object({
   ),
 });
 
-export const updateRentalStatusSchema = z.object({
-  status: z.enum(
-    ["approved", "ongoing", "rejected"],
-    "Status hanya boleh approved, ongoing, atau rejected",
-  ),
-});
+export const updateRentalStatusSchema = z
+  .object({
+    status: z.enum(
+      ["approved", "ongoing", "rejected"],
+      "Status hanya boleh approved, ongoing, atau rejected",
+    ),
+    rejection_reason: z
+      .string()
+      .trim()
+      .max(500, "Alasan penolakan maksimal 500 karakter")
+      .optional(),
+  })
+  .superRefine((data, context) => {
+    if (data.status === "rejected" && !data.rejection_reason) {
+      context.addIssue({
+        code: "custom",
+        message: "Alasan penolakan wajib diisi saat status ditolak",
+        path: ["rejection_reason"],
+      });
+    }
+  });
 
 export const payQrSchema = z.object({
   qr_code_payload: z

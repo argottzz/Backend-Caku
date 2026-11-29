@@ -41,6 +41,7 @@ interface RentalRow {
   status: RentalStatus;
   kondisi_pengembalian: ReturnCondition | null;
   catatan_pengembalian: string | null;
+  rejection_reason: string | null;
   created_at: Date;
 }
 
@@ -123,6 +124,7 @@ export interface RentalSummary {
   status: RentalStatus;
   kondisi_pengembalian: ReturnCondition | null;
   catatan_pengembalian: string | null;
+  rejection_reason: string | null;
   jumlah_item: number;
   total_sewa: string;
   hari_terlambat: number;
@@ -177,6 +179,7 @@ const RENTAL_LIST_SELECT = `
     r.status,
     r.kondisi_pengembalian,
     r.catatan_pengembalian,
+    r.rejection_reason,
     r.created_at,
     (SELECT COUNT(*)::int FROM rental_details rd WHERE rd.id_rental = r.id_rental) AS jumlah_item,
     (SELECT COALESCE(SUM(rd.harga_perhari * rd.jumlah), 0)::text
@@ -269,6 +272,7 @@ function toSummary(row: RentalListRow): RentalSummary {
     status: row.status,
     kondisi_pengembalian: row.kondisi_pengembalian,
     catatan_pengembalian: row.catatan_pengembalian,
+    rejection_reason: row.rejection_reason,
     jumlah_item: row.jumlah_item,
     total_sewa: formatCents(totalSewa),
     hari_terlambat: hariTerlambat,
@@ -331,6 +335,7 @@ function toDetail(
     status: row.status,
     kondisi_pengembalian: row.kondisi_pengembalian,
     catatan_pengembalian: row.catatan_pengembalian,
+    rejection_reason: row.rejection_reason,
     jumlah_item: items.length,
     total_sewa: formatCents(totalSewa),
     hari_terlambat: hariTerlambat,
@@ -438,6 +443,7 @@ export async function findRentalById(
        r.status,
        r.kondisi_pengembalian,
        r.catatan_pengembalian,
+       r.rejection_reason,
        r.created_at
      FROM rentals r
      INNER JOIN users u ON u.id_user = r.id_user
@@ -641,6 +647,7 @@ const PREVIOUS_STATUS: Record<
 export async function updateRentalStatus(
   id: number,
   nextStatus: UpdateRentalStatusInput["status"],
+  rejectionReason?: string,
 ): Promise<RentalDetail> {
   await withTransaction(async (client) => {
     const rentalResult = await client.query<{
@@ -730,9 +737,10 @@ export async function updateRentalStatus(
 
     await client.query(
       `UPDATE rentals
-       SET status = $1::rental_status
+       SET status = $1::rental_status,
+           rejection_reason = $3
        WHERE id_rental = $2`,
-      [nextStatus, id],
+      [nextStatus, id, nextStatus === "rejected" ? (rejectionReason ?? null) : null],
     );
   });
 
