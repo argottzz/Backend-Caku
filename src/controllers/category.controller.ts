@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import {
+  CATEGORY_ICON_OPTIONS,
   countItemsInCategory,
   createCategory,
   deleteCategory,
@@ -22,6 +23,19 @@ class CategoryController {
         success: true,
         message: "Daftar kategori berhasil diambil",
         data: categories,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  // Daftar ikon untuk form kategori, dipakai saat menambah dan mengubah.
+  findIcons = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      return res.json({
+        success: true,
+        message: "Daftar ikon kategori berhasil diambil",
+        data: CATEGORY_ICON_OPTIONS,
       });
     } catch (error) {
       next(error);

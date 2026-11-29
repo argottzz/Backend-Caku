@@ -7,6 +7,35 @@ export interface CategoryRecord {
   icon_name: string;
 }
 
+export interface CategoryIconOption {
+  icon_name: string;
+  label: string;
+}
+
+/**
+ * Pilihan ikon yang ditampilkan pada form kategori di aplikasi.
+ *
+ * `icon_name` pada request tetap berupa teks bebas (maksimal 50 karakter) dan
+ * tidak dibatasi ke daftar ini. Pembatasan ketat akan menolak kategori lama
+ * serta ikon lain yang sudah dipakai aplikasi, jadi daftar ini berfungsi
+ * sebagai acuan pilihan, bukan pagar validasi.
+ */
+export const CATEGORY_ICON_OPTIONS: CategoryIconOption[] = [
+  { icon_name: "tent", label: "Tenda" },
+  { icon_name: "bed", label: "Perlengkapan Tidur" },
+  { icon_name: "cook", label: "Peralatan Masak" },
+  { icon_name: "utensils", label: "Peralatan Makan" },
+  { icon_name: "fire", label: "Api dan Penerangan" },
+  { icon_name: "flashlight", label: "Senter" },
+  { icon_name: "backpack", label: "Ransel dan Tas" },
+  { icon_name: "clothes", label: "Pakaian" },
+  { icon_name: "water", label: "Air dan Kebersihan" },
+  { icon_name: "hiking", label: "Perlengkapan Mendaki" },
+  { icon_name: "box", label: "Wadah dan Kotak" },
+  { icon_name: "medical_services", label: "Peralatan P3K" },
+  { icon_name: "grid_view", label: "Umum" },
+];
+
 // Kode error PostgreSQL: 23505 = unique_violation, 23503 = foreign_key_violation,
 // 23001 = restrict_violation.
 function hasDatabaseCode(error: unknown, ...codes: string[]): boolean {
