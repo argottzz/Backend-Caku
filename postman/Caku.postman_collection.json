@@ -403,6 +403,48 @@
           }
         },
         {
+          "name": "Daftar Ikon Kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Berisi pilihan ikon', function () { pm.expect(body.data.length).to.be.above(0); });",
+                  "pm.test('Setiap ikon memiliki icon_name dan label', function () {",
+                  "  body.data.forEach(function (ikon) {",
+                  "    pm.expect(ikon.icon_name).to.be.a('string').and.not.empty;",
+                  "    pm.expect(ikon.label).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/icons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "icons"
+              ]
+            }
+          }
+        },
+        {
           "name": "Tambah Kategori (Admin)",
           "event": [
             {
