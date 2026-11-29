@@ -6,8 +6,9 @@ import {
 } from "../src/validations/category.validation.ts";
 
 test("nama kategori valid diterima dan spasinya di-trim", () => {
-  const result = createCategorySchema.parse({ nama: "  Tenda dan Shelter  " });
+  const result = createCategorySchema.parse({ nama: "  Tenda dan Shelter  ", icon_name: "tent" });
   assert.equal(result.nama, "Tenda dan Shelter");
+  assert.equal(result.icon_name, "tent");
 });
 
 test("nama kategori kosong ditolak", () => {
@@ -44,7 +45,8 @@ test("nama kategori tepat 100 karakter diterima", () => {
 });
 
 test("ubah kategori memakai aturan validasi yang sama", () => {
-  assert.equal(updateCategorySchema.parse({ nama: " Penerangan " }).nama, "Penerangan");
+  assert.equal(updateCategorySchema.parse({ nama: " Penerangan ", icon_name: "lamp" }).nama, "Penerangan");
+  assert.equal(updateCategorySchema.parse({ icon_name: "lamp" }).icon_name, "lamp");
   assert.equal(updateCategorySchema.safeParse({ nama: "   " }).success, false);
   assert.equal(updateCategorySchema.safeParse({}).success, false);
 });

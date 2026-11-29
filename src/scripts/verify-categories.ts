@@ -162,7 +162,7 @@ async function main() {
     const result = await api("/api/categories", {
       method: "POST",
       token: customerToken,
-      json: { nama: `Kategori Customer ${stamp}` },
+      json: { nama: `Kategori Customer ${stamp}`, icon_name: "box" },
     });
     assert.equal(result.status, 403, JSON.stringify(result.body));
   });
@@ -171,7 +171,7 @@ async function main() {
     const result = await api("/api/categories/1", {
       method: "PATCH",
       token: customerToken,
-      json: { nama: "Diubah Customer" },
+      json: { nama: "Diubah Customer" , icon_name: "box" },
     });
     assert.equal(result.status, 403, JSON.stringify(result.body));
   });
@@ -197,7 +197,7 @@ async function main() {
     const result = await api("/api/categories", {
       method: "POST",
       token: adminToken,
-      json: { nama: `  ${uniqueName}  ` },
+      json: { nama: `  ${uniqueName}  `, icon_name: "box" },
     });
 
     assert.equal(result.status, 201, JSON.stringify(result.body));
@@ -220,7 +220,7 @@ async function main() {
     const result = await api("/api/categories", {
       method: "POST",
       token: adminToken,
-      json: { nama: "" },
+      json: { nama: "" , icon_name: "box" },
     });
     assert.equal(result.status, 400, JSON.stringify(result.body));
   });
@@ -229,7 +229,7 @@ async function main() {
     const result = await api("/api/categories", {
       method: "POST",
       token: adminToken,
-      json: { nama: "     " },
+      json: { nama: "     " , icon_name: "box" },
     });
     assert.equal(result.status, 400, JSON.stringify(result.body));
   });
@@ -247,7 +247,7 @@ async function main() {
     const result = await api("/api/categories", {
       method: "POST",
       token: adminToken,
-      json: { nama: uniqueName },
+      json: { nama: uniqueName , icon_name: "box" },
     });
     assert.equal(result.status, 409, JSON.stringify(result.body));
 
@@ -279,7 +279,7 @@ async function main() {
     const result = await api(`/api/categories/${createdId}`, {
       method: "PATCH",
       token: adminToken,
-      json: { nama: `  ${updatedName}  ` },
+      json: { nama: `  ${updatedName}  `, icon_name: "box" },
     });
 
     assert.equal(result.status, 200, JSON.stringify(result.body));
@@ -299,7 +299,7 @@ async function main() {
     const result = await api(`/api/categories/${createdId}`, {
       method: "PATCH",
       token: adminToken,
-      json: { nama: "   " },
+      json: { nama: "   " , icon_name: "box" },
     });
     assert.equal(result.status, 400, JSON.stringify(result.body));
   });
@@ -308,7 +308,7 @@ async function main() {
     const other = await api("/api/categories", {
       method: "POST",
       token: adminToken,
-      json: { nama: `Kategori Lain ${stamp}` },
+      json: { nama: `Kategori Lain ${stamp}`, icon_name: "box" },
     });
     assert.equal(other.status, 201, JSON.stringify(other.body));
     categoryIds.push(other.body.data.id_kategori);
@@ -316,7 +316,7 @@ async function main() {
     const result = await api(`/api/categories/${createdId}`, {
       method: "PATCH",
       token: adminToken,
-      json: { nama: `Kategori Lain ${stamp}` },
+      json: { nama: `Kategori Lain ${stamp}`, icon_name: "box" },
     });
     assert.equal(result.status, 409, JSON.stringify(result.body));
   });
@@ -325,7 +325,7 @@ async function main() {
     const result = await api("/api/categories/999999999", {
       method: "PATCH",
       token: adminToken,
-      json: { nama: "Kategori Hantu" },
+      json: { nama: "Kategori Hantu" , icon_name: "box" },
     });
     assert.equal(result.status, 404, JSON.stringify(result.body));
   });
@@ -334,7 +334,7 @@ async function main() {
     const result = await api("/api/categories/abc", {
       method: "PATCH",
       token: adminToken,
-      json: { nama: "Kategori Hantu" },
+      json: { nama: "Kategori Hantu" , icon_name: "box" },
     });
     assert.equal(result.status, 400, JSON.stringify(result.body));
   });
@@ -346,7 +346,7 @@ async function main() {
     const create = await api("/api/categories", {
       method: "POST",
       token: adminToken,
-      json: { nama: `Kategori Tanpa Barang ${stamp}` },
+      json: { nama: `Kategori Tanpa Barang ${stamp}`, icon_name: "box" },
     });
     assert.equal(create.status, 201, JSON.stringify(create.body));
     unusedId = create.body.data.id_kategori;

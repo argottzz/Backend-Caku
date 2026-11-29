@@ -40,7 +40,10 @@ class CategoryController {
         });
       }
 
-      const category = await createCategory(validation.data.nama);
+      const category = await createCategory(
+        validation.data.nama,
+        validation.data.icon_name,
+      );
 
       return res.status(201).json({
         success: true,
@@ -73,7 +76,7 @@ class CategoryController {
         });
       }
 
-      const updated = await updateCategory(id, validation.data.nama);
+      const updated = await updateCategory(id, validation.data);
 
       if (!updated) {
         return res.status(404).json({
