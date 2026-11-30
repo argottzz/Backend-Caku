@@ -34,24 +34,11 @@ async function deleteStoredProfileImage(row: ProfileImageRow): Promise<void> {
     return;
   }
 
-  // Data lama mungkin hanya menyimpan URL tanpa public_id.
   if (row.profile_image) {
     await deleteCloudinaryFile(row.profile_image);
   }
 }
 
-/**
- * Menyimpan foto profil baru lalu menghapus foto lama.
- *
- * Urutan sengaja dipilih agar foto lama tidak pernah hilang lebih dulu:
- * 1. Aset baru sudah diunggah oleh controller.
- * 2. Simpan URL + public_id baru ke database.
- * 3. Setelah database berhasil, hapus aset lama dari Cloudinary.
- *
- * Jika penyimpanan database gagal, aset baru dibersihkan dan foto lama
- * tetap utuh. Jika penghapusan aset lama gagal, database sudah konsisten;
- * aset lama hanya menjadi orphan di Cloudinary (dicatat sebagai warning).
- */
 export async function updateProfileImage(
   userId: number,
   asset: UploadedImageAsset,
@@ -71,7 +58,6 @@ export async function updateProfileImage(
       [asset.url, asset.publicId, userId],
     );
   } catch (error) {
-    // Jangan tinggalkan aset baru yang tidak dirujuk database.
     await deleteCloudinaryByPublicId(asset.publicId);
     throw error;
   }
@@ -87,14 +73,6 @@ export async function updateProfileImage(
   return user;
 }
 
-/**
- * Menghapus foto profil milik sendiri.
- *
- * Database dikosongkan lebih dulu agar akun tidak lagi merujuk ke aset.
- * Jika penghapusan Cloudinary gagal, akun tetap tanpa foto (status yang
- * diinginkan) dan aset lama hanya menjadi orphan yang dicatat sebagai
- * warning. Jika database gagal, foto lama tetap utuh.
- */
 export async function updateProfile(
   userId: number,
   input: UpdateProfileInput,
@@ -105,7 +83,6 @@ export async function updateProfile(
     throw new AppError("User tidak ditemukan", 404);
   }
 
-  // Cegah nomor telepon dipakai oleh akun lain.
   if (input.phone_number) {
     const existing = await pool.query<{ id_user: number }>(
       `SELECT id_user FROM users WHERE phone_number = $1 AND id_user <> $2 LIMIT 1`,

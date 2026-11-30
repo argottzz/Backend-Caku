@@ -1,12 +1,3 @@
-/**
- * Verifikasi end-to-end fitur foto profil dan penggantian barang hilang.
- *
- * Script ini membuat data uji sementara (user, item, rental) pada database
- * yang dikonfigurasi di .env, memakai Cloudinary untuk unggahan nyata, lalu
- * membersihkan kembali data tersebut di akhir.
- *
- * Jalankan: npx tsx src/scripts/verify-features.ts
- */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -283,7 +274,6 @@ async function main() {
     password,
   );
 
-  // ================= FOTO PROFIL =================
   await check("Upload foto profil tanpa autentikasi ditolak 401", async () => {
     const result = await api("/api/users/me/profile-image", {
       method: "PATCH",
@@ -467,7 +457,6 @@ async function main() {
     assert.equal(second.status, 200, JSON.stringify(second.body));
   });
 
-  // ================= HARGA ASLI =================
   await check("Customer tidak dapat membuat barang (403)", async () => {
     const result = await api("/api/items", {
       method: "POST",
@@ -560,7 +549,6 @@ async function main() {
     assert.equal(result.body.data.original_price, "600000.00");
   });
 
-  // ================= SNAPSHOT & PENGEMBALIAN =================
   let lostRentalId = 0;
 
   await check("Rental dengan barang tanpa harga asli ditolak 409", async () => {
@@ -574,8 +562,6 @@ async function main() {
   });
 
   await check("Snapshot harga asli dibuat dari database, bukan request", async () => {
-    // Harga item A sudah menjadi 600000, tetapi rental harus memakai nilai
-    // saat transaksi dibuat. Kirim original_price palsu dari request.
     const result = await api("/api/rentals", {
       method: "POST",
       token: customerToken,
@@ -807,7 +793,6 @@ async function main() {
       });
       assert.equal(start.status, 200, JSON.stringify(start.body));
 
-      // Simulasikan data lama yang belum memiliki snapshot.
       await pool.query(
         `UPDATE rental_details
          SET original_price_at_rental = NULL
@@ -1085,7 +1070,6 @@ try {
   console.error("Verifikasi berhenti:", error);
   process.exitCode = 1;
 } finally {
-  // Bersihkan aset foto profil yang masih tersisa.
   for (const userId of userIds) {
     const row = await profileRow(userId).catch(() => undefined);
 

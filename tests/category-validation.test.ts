@@ -5,9 +5,6 @@ import {
   updateCategorySchema,
 } from "../src/validations/category.validation.ts";
 
-// `icon_name` wajib diisi. Setiap input di bawah menyertakannya agar
-// kegagalan tes benar-benar berasal dari aturan `nama` yang sedang diuji,
-// bukan dari `icon_name` yang tidak dikirim.
 const validIcon = "tent";
 
 test("nama kategori valid diterima dan spasinya di-trim", () => {

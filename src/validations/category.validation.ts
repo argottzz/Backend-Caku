@@ -1,10 +1,5 @@
 import { z } from "zod";
 
-/**
- * Nama kategori mengikuti kolom `categories.nama VARCHAR(100) UNIQUE NOT NULL`.
- * `trim()` berjalan sebelum `min`, sehingga input yang hanya berisi spasi
- * ditolak sebagai nama kosong.
- */
 const categoryNameField = z
   .string("Nama kategori wajib diisi")
   .trim()

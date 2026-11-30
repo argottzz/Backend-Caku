@@ -18,11 +18,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/api/health", (req, res) => {
-  res.json({
-    success: true,
-    message: "Server berjalan",
-    data: { status: "ok" },
-  });
+  res.json({ status: "ok" });
 });
 
 app.use("/api", routes);

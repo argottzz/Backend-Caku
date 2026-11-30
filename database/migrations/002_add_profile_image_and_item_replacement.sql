@@ -1,27 +1,11 @@
--- ============================================================
--- 002: Foto profil pengguna, harga asli barang, snapshot harga
---      asli pada detail rental, dan pencatatan penggantian
---      barang hilang.
---
--- Catatan penting:
--- - Tabel detail rental pada database ini bernama `rental_details`
---   (bukan `rental_items`). Kolom snapshot ditambahkan di sana.
--- - Aman dijalankan berulang (idempotent).
--- - Tidak mengubah data lama dan tidak mengisi harga asli secara
---   otomatis.
--- ============================================================
 
--- Foto profil (customer maupun admin, keduanya di tabel users)
 ALTER TABLE users
     ADD COLUMN IF NOT EXISTS profile_image TEXT,
     ADD COLUMN IF NOT EXISTS profile_image_public_id VARCHAR(255);
 
--- Harga asli barang. NULL berarti Admin belum mengisi; barang
--- tersebut belum boleh dipakai pada transaksi baru.
 ALTER TABLE items
     ADD COLUMN IF NOT EXISTS original_price NUMERIC(12,2);
 
--- Snapshot harga asli saat rental dibuat.
 ALTER TABLE rental_details
     ADD COLUMN IF NOT EXISTS original_price_at_rental NUMERIC(12,2);
 
@@ -54,7 +38,6 @@ BEGIN
 END
 $$;
 
--- Satu rental hanya boleh memiliki satu catatan penggantian.
 CREATE TABLE IF NOT EXISTS rental_replacements (
     id_replacement INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_rental INTEGER NOT NULL,

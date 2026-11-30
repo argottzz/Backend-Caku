@@ -20,7 +20,6 @@ class AdminApplicationController {
       const application = await applyForAdmin(id);
 
       return res.status(201).json({
-        success: true,
         message: "Pengajuan menjadi admin berhasil dibuat",
         data: application,
       });
@@ -36,13 +35,11 @@ class AdminApplicationController {
 
       if (!application) {
         return res.status(404).json({
-          success: false,
           message: "User tidak ditemukan",
         });
       }
 
       return res.json({
-        success: true,
         message: application.admin_application_status
           ? "Status pengajuan berhasil diambil"
           : "Anda belum pernah mengajukan menjadi admin",
@@ -59,7 +56,6 @@ class AdminApplicationController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Parameter tidak valid",
           error: validation.error.issues,
         });
@@ -68,7 +64,6 @@ class AdminApplicationController {
       const result = await findApplications(validation.data);
 
       return res.json({
-        success: true,
         message: "Daftar pengajuan admin berhasil diambil",
         data: result.applications,
         pagination: result.pagination,
@@ -84,7 +79,6 @@ class AdminApplicationController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id pengajuan tidak valid",
         });
       }
@@ -93,13 +87,11 @@ class AdminApplicationController {
 
       if (!application) {
         return res.status(404).json({
-          success: false,
           message: "Pengajuan tidak ditemukan",
         });
       }
 
       return res.json({
-        success: true,
         message: "Detail pengajuan admin berhasil diambil",
         data: application,
       });
@@ -114,7 +106,6 @@ class AdminApplicationController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id pengajuan tidak valid",
         });
       }
@@ -126,7 +117,6 @@ class AdminApplicationController {
       );
 
       return res.json({
-        success: true,
         message: "Pengajuan menjadi admin berhasil disetujui",
         data: application,
       });
@@ -141,7 +131,6 @@ class AdminApplicationController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id pengajuan tidak valid",
         });
       }
@@ -152,7 +141,6 @@ class AdminApplicationController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -166,7 +154,6 @@ class AdminApplicationController {
       );
 
       return res.json({
-        success: true,
         message: "Pengajuan menjadi admin berhasil ditolak",
         data: application,
       });

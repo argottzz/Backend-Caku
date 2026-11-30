@@ -12,14 +12,6 @@ export interface CategoryIconOption {
   label: string;
 }
 
-/**
- * Pilihan ikon yang ditampilkan pada form kategori di aplikasi.
- *
- * `icon_name` pada request tetap berupa teks bebas (maksimal 50 karakter) dan
- * tidak dibatasi ke daftar ini. Pembatasan ketat akan menolak kategori lama
- * serta ikon lain yang sudah dipakai aplikasi, jadi daftar ini berfungsi
- * sebagai acuan pilihan, bukan pagar validasi.
- */
 export const CATEGORY_ICON_OPTIONS: CategoryIconOption[] = [
   { icon_name: "tent", label: "Tenda" },
   { icon_name: "bed", label: "Perlengkapan Tidur" },
@@ -36,8 +28,6 @@ export const CATEGORY_ICON_OPTIONS: CategoryIconOption[] = [
   { icon_name: "grid_view", label: "Umum" },
 ];
 
-// Kode error PostgreSQL: 23505 = unique_violation, 23503 = foreign_key_violation,
-// 23001 = restrict_violation.
 function hasDatabaseCode(error: unknown, ...codes: string[]): boolean {
   if (typeof error !== "object" || error === null) {
     return false;
@@ -80,10 +70,6 @@ export async function categoryExists(id: number): Promise<boolean> {
   return (rowCount ?? 0) > 0;
 }
 
-/**
- * Jumlah barang yang masih memakai kategori ini. Dipakai sebelum menghapus
- * agar Admin mendapat pesan yang jelas, bukan hanya penolakan dari database.
- */
 export async function countItemsInCategory(id: number): Promise<number> {
   const { rows } = await pool.query<{ total: number }>(
     "SELECT COUNT(*)::int AS total FROM items WHERE id_kategori = $1",
@@ -157,11 +143,6 @@ export async function updateCategory(
   }
 }
 
-/**
- * ON DELETE RESTRICT pada `items.fk_items_categories` membuat penghapusan
- * kategori yang masih dipakai gagal di level database. Error itu diterjemahkan
- * menjadi 409 agar response tetap konsisten walau ada permintaan bersamaan.
- */
 export async function deleteCategory(id: number): Promise<boolean> {
   try {
     const { rowCount } = await pool.query(

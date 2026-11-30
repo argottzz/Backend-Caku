@@ -3,14 +3,6 @@ import { findUserById } from "../services/auth.service.ts";
 import type { AuthenticatedRequest } from "../types/auth.ts";
 import { decodeToken, extractToken } from "../utils/auth.ts";
 
-/**
- * Memverifikasi JWT lalu memuat ulang data pengguna dari database.
- *
- * Role diambil dari database, bukan dari klaim token, sehingga perubahan role
- * (mis. setelah pengajuan admin disetujui) langsung berlaku pada token yang
- * masih aktif. Token lama dengan klaim role customer tidak dapat dipakai untuk
- * mengakses endpoint admin bila role di database bukan admin.
- */
 export async function verifyToken(
   req: Request,
   res: Response,
@@ -20,7 +12,6 @@ export async function verifyToken(
 
   if (!token) {
     return res.status(401).json({
-      success: false,
       message: "Token tidak ditemukan",
     });
   }
@@ -29,7 +20,6 @@ export async function verifyToken(
 
   if (!payload) {
     return res.status(401).json({
-      success: false,
       message: "Token tidak valid atau kadaluarsa",
     });
   }
@@ -39,7 +29,6 @@ export async function verifyToken(
 
     if (!user) {
       return res.status(401).json({
-        success: false,
         message: "Sesi tidak valid, silakan login kembali",
       });
     }

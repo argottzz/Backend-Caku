@@ -9,7 +9,6 @@ class ReportController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Parameter tidak valid",
           error: validation.error.issues,
         });
@@ -18,7 +17,6 @@ class ReportController {
       const result = await getReportSummary(validation.data);
 
       return res.json({
-        success: true,
         message: "Ringkasan laporan berhasil diambil",
         data: {
           ringkasan: result.ringkasan,

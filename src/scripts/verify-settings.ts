@@ -1,18 +1,3 @@
-/**
- * Verifikasi end-to-end pengaturan pembayaran dan alasan penolakan.
- *
- * Script ini membuat admin & customer sementara, menguji:
- * - GET/PUT /api/settings/payment (termasuk penolakan tanpa token dan
- *   validasi field kosong);
- * - PATCH /api/rentals/:id/status dengan `rejection_reason`, baik yang
- *   ditolak validasi maupun yang tersimpan;
- * - `rejection_reason` pada GET /api/rentals dan GET /api/rentals/:id.
- *
- * Data uji dibuat dan dihapus lagi, termasuk nilai `app_settings` yang
- * dikembalikan ke string kosong. Tidak mengubah struktur database.
- *
- * Jalankan: npx tsx src/scripts/verify-settings.ts
- */
 import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
 import app from "../app.ts";
@@ -118,7 +103,6 @@ async function createUser(
   role: "admin" | "customer",
 ): Promise<number> {
   const hash = await bcrypt.hash(password, 4);
-  // `users.phone_number` unik, jadi setiap pengguna uji memakai nomor sendiri.
   const phone = `08${String(stamp).slice(-9)}${userIds.length}`;
   const { rows } = await pool.query<{ id_user: number }>(
     `INSERT INTO users (nama, email, password_hash, role, phone_number)
@@ -147,10 +131,6 @@ async function resetSettings(): Promise<void> {
   );
 }
 
-/**
- * Rental dibuat langsung lewat service karena endpoint checkout memerlukan
- * dua file multipart; yang diuji di sini adalah perubahan statusnya.
- */
 async function createRental(userId: number, itemId: number): Promise<number> {
   const rentalService = await import("../services/rental.service.ts");
   const today = new Date().toISOString().slice(0, 10);
@@ -192,12 +172,17 @@ async function main() {
   const adminToken = await login(`reject-admin-${stamp}@caku.test`, password);
 
   const { rows: itemRows } = await pool.query<{ id_items: number }>(
-    "SELECT id_items FROM items ORDER BY id_items LIMIT 1",
+    `SELECT id_items FROM items
+     WHERE stok > 0 AND original_price IS NOT NULL
+     ORDER BY id_items
+     LIMIT 1`,
   );
-  assert.ok(itemRows.length > 0, "butuh minimal satu barang untuk diuji");
+  assert.ok(
+    itemRows.length > 0,
+    "butuh minimal satu barang dengan stok > 0 dan original_price terisi",
+  );
   const itemId = itemRows[0].id_items;
 
-  // ================= PENGATURAN PEMBAYARAN =================
   await check("GET /api/settings/payment dapat dibaca tanpa token", async () => {
     const result = await api("/api/settings/payment");
     assert.equal(result.status, 200, JSON.stringify(result.body));
@@ -291,7 +276,6 @@ async function main() {
     assert.equal(result.body.data.bank_name, "Bank Uji");
   });
 
-  // ================= ALASAN PENOLAKAN =================
   const rentalId = await createRental(customerId, itemId);
 
   await check("Tolak rental tanpa alasan ditolak 400", async () => {
@@ -408,7 +392,6 @@ try {
   console.error("Verifikasi berhenti:", error);
   process.exitCode = 1;
 } finally {
-  // Kembalikan stok barang yang sempat berkurang karena approve.
   if (rentalIds.length > 0) {
     await pool
       .query("DELETE FROM rentals WHERE id_rental = ANY($1::int[])", [rentalIds])

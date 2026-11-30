@@ -59,10 +59,6 @@ function matchesMagicBytes(buffer: Buffer, mime: AllowedImageMime): boolean {
   );
 }
 
-/**
- * Mengunggah gambar ke Cloudinary dengan public_id berupa UUID.
- * Nama file asli tidak pernah dipakai. Mengembalikan URL dan public_id.
- */
 export async function uploadImageAsset(
   file: Express.Multer.File,
   folder: string,
@@ -91,10 +87,6 @@ export async function uploadImageAsset(
   return { url: result.secure_url, publicId: result.public_id };
 }
 
-/**
- * Mengunggah gambar dan hanya mengembalikan secure_url.
- * Dipertahankan agar pemanggil lama tidak berubah.
- */
 export async function uploadImageToCloudinary(
   file: Express.Multer.File,
   folder: string,
@@ -138,10 +130,6 @@ function extractPublicId(value: string): string | null {
   );
 }
 
-/**
- * Menghapus gambar Cloudinary berdasarkan URL atau public_id yang tersimpan.
- * Nilai selain aset Cloudinary (mis. path lama "/uploads/...") diabaikan.
- */
 export async function deleteCloudinaryFile(
   storedValue: string | null | undefined,
 ): Promise<void> {
@@ -165,11 +153,6 @@ export async function deleteCloudinaryFile(
   }
 }
 
-/**
- * Menghapus aset Cloudinary berdasarkan public_id yang tersimpan.
- * Dipakai untuk foto profil yang menyimpan public_id secara eksplisit.
- * Kegagalan Cloudinary hanya dicatat agar alur database tidak gagal.
- */
 export async function deleteCloudinaryByPublicId(
   publicId: string | null | undefined,
 ): Promise<void> {
@@ -187,10 +170,6 @@ export async function deleteCloudinaryByPublicId(
   }
 }
 
-/**
- * Mengembalikan URL siap pakai. Nilai absolut (Cloudinary) dikembalikan apa
- * adanya, sedangkan path relatif lama tetap diprefiks APP_URL.
- */
 export function buildFileUrl(storedValue: string | null): string | null {
   if (!storedValue) {
     return null;

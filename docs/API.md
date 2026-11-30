@@ -61,14 +61,13 @@ digunakan saat implementasi; tidak ada data lama yang diisi otomatis.
 Sukses:
 
 ```json
-{ "success": true, "message": "...", "data": {} }
+{ "message": "...", "data": {} }
 ```
 
 Sukses dengan daftar:
 
 ```json
 {
-  "success": true,
   "message": "...",
   "data": [],
   "pagination": { "page": 1, "limit": 10, "total": 25, "totalPages": 3 }
@@ -78,14 +77,13 @@ Sukses dengan daftar:
 Gagal:
 
 ```json
-{ "success": false, "message": "..." }
+{ "message": "..." }
 ```
 
 Gagal validasi menambahkan `error` berisi daftar masalah:
 
 ```json
 {
-  "success": false,
   "message": "Data tidak valid",
   "error": [{ "path": ["email"], "message": "Format email tidak valid" }]
 }
@@ -95,7 +93,6 @@ Login dan register menambahkan `token` di level atas:
 
 ```json
 {
-  "success": true,
   "message": "Login berhasil",
   "data": { "id": 2, "nama": "Customer Caku", "email": "customer@caku.test", "role": "customer", "profile_image": null, "phone_number": null },
   "token": "<jwt>"
@@ -378,7 +375,6 @@ Response `200`:
 
 ```json
 {
-  "success": true,
   "message": "Profil berhasil diambil",
   "data": {
     "id": 2,
@@ -405,7 +401,6 @@ Response `200`:
 
 ```json
 {
-  "success": true,
   "message": "Daftar kategori berhasil diambil",
   "data": [
     { "id_kategori": 1, "nama": "Tenda dan Shelter", "icon_name": "tent" }
@@ -665,7 +660,6 @@ Response `200`:
 
 ```json
 {
-  "success": true,
   "message": "Status rental berhasil diperbarui",
   "data": {
     "id_rental": 12,
@@ -740,7 +734,6 @@ Response `200`:
 
 ```json
 {
-  "success": true,
   "message": "Ringkasan laporan berhasil diambil",
   "data": {
     "ringkasan": {
@@ -779,7 +772,6 @@ Response `201`:
 
 ```json
 {
-  "success": true,
   "message": "Pengajuan menjadi admin berhasil dibuat",
   "data": {
     "id_user": 3,
@@ -893,7 +885,6 @@ Response `200`:
 
 ```json
 {
-  "success": true,
   "message": "Penggantian barang hilang berhasil diselesaikan",
   "data": {
     "id_replacement": 1,
@@ -939,7 +930,6 @@ Contoh response:
 
 ```json
 {
-  "success": true,
   "message": "Foto profil berhasil diperbarui",
   "data": {
     "id": 2,
@@ -1009,7 +999,7 @@ Body JSON:
 - Validasi JWT wajib.
 - Password lama diverifikasi dengan bcrypt.
 - `new_password` 6–72 karakter; harus sama dengan `confirm_password`.
-- Response `200`: `{ "success": true, "message": "Password berhasil diperbarui" }`.
+- Response `200`: `{ "message": "Password berhasil diperbarui" }`.
 - Password lama salah → `400`. Konfirmasi tidak cocok → `400`. Token invalid → `401`.
 
 ---
@@ -1040,7 +1030,6 @@ Response `201`:
 
 ```json
 {
-  "success": true,
   "message": "Kategori berhasil ditambahkan",
   "data": { "id_kategori": 6, "nama": "Peralatan Memasak", "icon_name": "utensils" }
 }
@@ -1069,7 +1058,6 @@ Response `200`:
 
 ```json
 {
-  "success": true,
   "message": "Kategori berhasil diperbarui",
   "data": { "id_kategori": 6, "nama": "Peralatan Masak", "icon_name": "utensils" }
 }
@@ -1097,7 +1085,6 @@ Response `200`:
 
 ```json
 {
-  "success": true,
   "message": "Kategori berhasil dihapus",
   "data": { "id_kategori": 6 }
 }
@@ -1136,7 +1123,6 @@ Response `200`:
 
 ```json
 {
-  "success": true,
   "message": "Daftar ikon kategori berhasil diambil",
   "data": [
     { "icon_name": "tent", "label": "Tenda" },
@@ -1178,7 +1164,6 @@ Response `200`:
 
 ```json
 {
-  "success": true,
   "message": "Pengaturan pembayaran berhasil diambil",
   "data": {
     "bank_name": "Bank BCA",
@@ -1217,7 +1202,6 @@ Response `200`:
 
 ```json
 {
-  "success": true,
   "message": "Pengaturan pembayaran berhasil diperbarui",
   "data": {
     "bank_name": "Bank BCA",

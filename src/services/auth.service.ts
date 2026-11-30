@@ -73,7 +73,6 @@ export async function registerUser(
     throw new AppError("Email sudah terdaftar", 409);
   }
 
-  // Cegah nomor telepon dipakai oleh akun lain.
   const existingPhone = await pool.query<{ id_user: number }>(
     `SELECT id_user FROM users WHERE phone_number = $1 LIMIT 1`,
     [input.phone_number],

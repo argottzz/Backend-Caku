@@ -20,7 +20,6 @@ class CategoryController {
       const categories = await findAllCategories();
 
       return res.json({
-        success: true,
         message: "Daftar kategori berhasil diambil",
         data: categories,
       });
@@ -29,11 +28,9 @@ class CategoryController {
     }
   };
 
-  // Daftar ikon untuk form kategori, dipakai saat menambah dan mengubah.
   findIcons = async (req: Request, res: Response, next: NextFunction) => {
     try {
       return res.json({
-        success: true,
         message: "Daftar ikon kategori berhasil diambil",
         data: CATEGORY_ICON_OPTIONS,
       });
@@ -48,7 +45,6 @@ class CategoryController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -60,7 +56,6 @@ class CategoryController {
       );
 
       return res.status(201).json({
-        success: true,
         message: "Kategori berhasil ditambahkan",
         data: category,
       });
@@ -75,7 +70,6 @@ class CategoryController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id kategori tidak valid",
         });
       }
@@ -84,7 +78,6 @@ class CategoryController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -94,13 +87,11 @@ class CategoryController {
 
       if (!updated) {
         return res.status(404).json({
-          success: false,
           message: "Kategori tidak ditemukan",
         });
       }
 
       return res.json({
-        success: true,
         message: "Kategori berhasil diperbarui",
         data: updated,
       });
@@ -115,7 +106,6 @@ class CategoryController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id kategori tidak valid",
         });
       }
@@ -124,7 +114,6 @@ class CategoryController {
 
       if (!existing) {
         return res.status(404).json({
-          success: false,
           message: "Kategori tidak ditemukan",
         });
       }
@@ -133,7 +122,6 @@ class CategoryController {
 
       if (totalItems > 0) {
         return res.status(409).json({
-          success: false,
           message:
             `Kategori masih digunakan oleh ${totalItems} barang sehingga ` +
             "tidak dapat dihapus",
@@ -143,7 +131,6 @@ class CategoryController {
       await deleteCategory(id);
 
       return res.json({
-        success: true,
         message: "Kategori berhasil dihapus",
         data: { id_kategori: id },
       });

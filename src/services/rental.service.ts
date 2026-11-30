@@ -218,12 +218,6 @@ function toReplacement(row: ReplacementRow): RentalReplacement {
   };
 }
 
-/**
- * Total penggantian = SUM(jumlah x original_price_at_rental).
- * Mengembalikan null jika ada detail yang belum memiliki snapshot harga
- * asli. Nilai terbaru dari tabel items tidak pernah dipakai sebagai
- * pengganti snapshot yang hilang.
- */
 export function computeReplacementTotalCents(
   details: Array<{
     jumlah: number;
@@ -558,8 +552,6 @@ export async function createRental(
         );
       }
 
-      // Barang lama tanpa harga asli tidak boleh dipakai pada transaksi
-      // baru karena tidak memiliki dasar penggantian jika hilang.
       if (record.original_price === null) {
         throw new AppError(
           `Harga asli ${record.nama_item} belum diisi admin sehingga barang belum dapat disewakan`,
@@ -753,10 +745,6 @@ export async function updateRentalStatus(
   return rental;
 }
 
-/**
- * Membatalkan pengajuan pending milik customer dengan menghapus baris rental.
- * Mengembalikan path bukti transfer agar file dapat dihapus setelah DB sukses.
- */
 export async function deleteRental(
   id: number,
   userId: number,
@@ -806,18 +794,6 @@ export async function deleteRental(
   };
 }
 
-/**
- * Memproses pengembalian rental berstatus ongoing.
- *
- * Aturan stok:
- * - Baik / Rusak: stok dikembalikan seperti perilaku sebelumnya.
- *   Untuk Rusak, Admin tetap perlu menyesuaikan stok rusak secara manual.
- * - Hilang: stok TIDAK dikembalikan karena unit tidak tersedia lagi.
- *
- * Untuk kondisi Hilang, kewajiban penggantian dihitung dari snapshot
- * `original_price_at_rental` pada rental_details dan dicatat pada
- * rental_replacements dalam transaksi database yang sama.
- */
 export async function returnRental(
   id: number,
   input: ReturnRentalInput,
@@ -878,7 +854,6 @@ export async function returnRental(
 
     const isLost = input.kondisi_pengembalian === "Hilang";
 
-    // Barang hilang tidak boleh otomatis dianggap tersedia kembali.
     if (!isLost) {
       for (const detail of detailResult.rows) {
         await client.query(
@@ -894,8 +869,6 @@ export async function returnRental(
       const totalCents = computeReplacementTotalCents(detailResult.rows);
 
       if (totalCents === null) {
-        // Data lama tanpa snapshot: jangan memakai harga terbaru dan
-        // jangan mengarang nominal. Admin harus meninjau transaksi ini.
         missingOriginalPriceItems = detailResult.rows
           .filter((detail) => detail.original_price_at_rental === null)
           .map((detail) => ({
@@ -945,11 +918,6 @@ export async function returnRental(
   };
 }
 
-/**
- * Menandai kewajiban penggantian sebagai Completed.
- * Hanya dipanggil dari endpoint admin. Bersifat idempotent: memanggil
- * ulang untuk data yang sudah Completed mengembalikan data yang sama.
- */
 export async function completeReplacement(
   rentalId: number,
   adminId: number,

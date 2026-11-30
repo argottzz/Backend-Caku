@@ -15,12 +15,10 @@ class UserController {
     next: NextFunction,
   ) => {
     try {
-      // Identitas selalu berasal dari token yang sudah diverifikasi.
       const { id } = (req as AuthenticatedRequest).user;
 
       if (!req.file) {
         return res.status(400).json({
-          success: false,
           message: "Foto profil wajib diunggah",
         });
       }
@@ -29,7 +27,6 @@ class UserController {
       const user = await updateProfileImage(id, asset);
 
       return res.json({
-        success: true,
         message: "Foto profil berhasil diperbarui",
         data: user,
       });
@@ -48,7 +45,6 @@ class UserController {
       const user = await removeProfileImage(id);
 
       return res.json({
-        success: true,
         message: "Foto profil berhasil dihapus",
         data: user,
       });
@@ -64,7 +60,6 @@ class UserController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -73,7 +68,6 @@ class UserController {
       const user = await updateProfile(id, validation.data);
 
       return res.json({
-        success: true,
         message: "Profil berhasil diperbarui",
         data: user,
       });

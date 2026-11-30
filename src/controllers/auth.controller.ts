@@ -19,7 +19,6 @@ class AuthController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -28,7 +27,6 @@ class AuthController {
       const result = await registerUser(validation.data);
 
       return res.status(201).json({
-        success: true,
         message: "Register berhasil",
         data: result.user,
         token: result.token,
@@ -44,7 +42,6 @@ class AuthController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -54,13 +51,11 @@ class AuthController {
 
       if (!result) {
         return res.status(401).json({
-          success: false,
           message: "Email atau password salah",
         });
       }
 
       return res.json({
-        success: true,
         message: "Login berhasil",
         data: result.user,
         token: result.token,
@@ -77,13 +72,11 @@ class AuthController {
 
       if (!user) {
         return res.status(404).json({
-          success: false,
           message: "User tidak ditemukan",
         });
       }
 
       return res.json({
-        success: true,
         message: "Profil berhasil diambil",
         data: user,
       });
@@ -99,7 +92,6 @@ class AuthController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -108,7 +100,6 @@ class AuthController {
       await changePassword(id, validation.data);
 
       return res.json({
-        success: true,
         message: "Password berhasil diperbarui",
       });
     } catch (error) {

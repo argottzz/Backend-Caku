@@ -1,9 +1,5 @@
 const MONEY_PATTERN = /^-?\d+(\.\d{1,2})?$/;
 
-/**
- * Mengubah nilai uang dari database menjadi satuan sen (integer).
- * Contoh: "50000.00" -> 5000000
- */
 export function toCents(value: string | number): number {
   const text = String(value).trim();
 
@@ -23,10 +19,6 @@ export function toCents(value: string | number): number {
   return negative ? -cents : cents;
 }
 
-/**
- * Mengubah satuan sen menjadi string dua angka desimal.
- * Contoh: 5000000 -> "50000.00"
- */
 export function formatCents(cents: number): string {
   if (!Number.isSafeInteger(cents)) {
     throw new Error("Nilai sen tidak valid");
@@ -50,10 +42,6 @@ export function sumCents(...values: number[]): number {
   return total;
 }
 
-/**
- * Menormalkan nilai uang dari database/input menjadi string dua desimal.
- * Contoh: "50000" -> "50000.00"
- */
 export function formatMoney(value: string | number): string {
   return formatCents(toCents(value));
 }

@@ -2,9 +2,6 @@ import bcrypt from "bcryptjs";
 import pool from "../db/index.ts";
 import { env } from "../config/env.ts";
 
-// `icon_name` wajib diisi karena kolomnya NOT NULL, dan ikon setiap kategori
-// awal dipilih agar sesuai dengan isinya (lihat daftar pilihan pada
-// GET /api/categories/icons).
 const categories = [
   { nama: "Tenda dan Shelter", icon_name: "tent" },
   { nama: "Perlengkapan Tidur", icon_name: "bed" },

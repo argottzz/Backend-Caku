@@ -1,8 +1,3 @@
--- ============================================================
--- 001: Kolom pengajuan menjadi admin pada tabel users
--- Tidak membuat tabel baru dan tidak mengubah enum role_type.
--- Aman dijalankan berulang (idempotent).
--- ============================================================
 
 ALTER TABLE users
     ADD COLUMN IF NOT EXISTS admin_application_status VARCHAR(20),

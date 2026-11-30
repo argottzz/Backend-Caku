@@ -11,7 +11,6 @@ class SettingsController {
       const settings = await getPaymentSettings();
 
       return res.json({
-        success: true,
         message: "Pengaturan pembayaran berhasil diambil",
         data: settings,
       });
@@ -26,7 +25,6 @@ class SettingsController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -35,7 +33,6 @@ class SettingsController {
       const settings = await updatePaymentSettings(validation.data);
 
       return res.json({
-        success: true,
         message: "Pengaturan pembayaran berhasil diperbarui",
         data: settings,
       });

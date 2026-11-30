@@ -1,12 +1,3 @@
-/**
- * Verifikasi end-to-end CRUD kategori.
- *
- * Script ini membuat admin & customer sementara, menguji seluruh endpoint
- * kategori melalui HTTP, lalu membersihkan data uji. Tidak menyentuh tabel
- * maupun kolom database: hanya baris data uji yang dibuat dan dihapus lagi.
- *
- * Jalankan: npx tsx src/scripts/verify-categories.ts
- */
 import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
 import app from "../app.ts";
@@ -119,8 +110,6 @@ async function createUser(
   role: "admin" | "customer",
 ): Promise<number> {
   const hash = await bcrypt.hash(password, 4);
-  // `users.phone_number` wajib dan unik, jadi setiap pengguna uji memakai
-  // nomor sendiri yang diturunkan dari timestamp.
   const phone = `08${String(stamp).slice(-9)}${userIds.length}`;
   const { rows } = await pool.query<{ id_user: number }>(
     `INSERT INTO users (nama, email, password_hash, role, phone_number)
@@ -155,7 +144,6 @@ async function main() {
 
   const uniqueName = `Kategori Uji ${stamp}`;
 
-  // ================= AUTENTIKASI & OTORISASI =================
   await check("GET /api/categories tanpa token ditolak 401", async () => {
     const result = await api("/api/categories");
     assert.equal(result.status, 401, JSON.stringify(result.body));
@@ -210,7 +198,6 @@ async function main() {
     assert.equal(tent?.label, "Tenda");
   });
 
-  // ================= CREATE =================
   let createdId = 0;
 
   await check("Admin menambah kategori dengan nama valid (201)", async () => {
@@ -279,7 +266,6 @@ async function main() {
     );
   });
 
-  // ================= READ =================
   await check("GET /api/categories memuat kategori baru", async () => {
     const result = await api("/api/categories", { token: adminToken });
     assert.equal(result.status, 200, JSON.stringify(result.body));
@@ -292,7 +278,6 @@ async function main() {
     assert.equal(typeof found?.id_kategori, "number");
   });
 
-  // ================= UPDATE =================
   const updatedName = `${uniqueName} Diubah`;
 
   await check("Admin mengubah nama kategori (200)", async () => {
@@ -359,7 +344,6 @@ async function main() {
     assert.equal(result.status, 400, JSON.stringify(result.body));
   });
 
-  // ================= DELETE =================
   let unusedId = 0;
 
   await check("Admin menghapus kategori yang tidak dipakai barang (200)", async () => {
@@ -402,7 +386,6 @@ async function main() {
     assert.equal(result.status, 404, JSON.stringify(result.body));
   });
 
-  // Kategori yang masih dipakai barang tidak boleh terhapus.
   await check("Hapus kategori yang masih dipakai barang ditolak 409", async () => {
     const form = new FormData();
     form.append("id_kategori", String(createdId));

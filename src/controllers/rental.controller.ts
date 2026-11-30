@@ -33,7 +33,6 @@ class RentalController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Parameter tidak valid",
           error: validation.error.issues,
         });
@@ -45,7 +44,6 @@ class RentalController {
       );
 
       return res.json({
-        success: true,
         message: "Daftar rental berhasil diambil",
         data: result.rentals,
         pagination: result.pagination,
@@ -61,7 +59,6 @@ class RentalController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id rental tidak valid",
         });
       }
@@ -72,7 +69,6 @@ class RentalController {
       );
 
       return res.json({
-        success: true,
         message: "Detail rental berhasil diambil",
         data: rental,
       });
@@ -83,7 +79,7 @@ class RentalController {
 
   create = async (req: Request, res: Response, next: NextFunction) => {
     let savedProof: string | null = null;
-  let savedIdentity: { url: string; publicId: string } | null = null;
+    let savedIdentity: { url: string; publicId: string } | null = null;
 
     try {
       const rawItems = req.body?.items;
@@ -94,7 +90,6 @@ class RentalController {
           items = JSON.parse(rawItems);
         } catch {
           return res.status(400).json({
-            success: false,
             message: "Format items tidak valid, harus berupa JSON",
           });
         }
@@ -109,7 +104,6 @@ class RentalController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -125,7 +119,6 @@ class RentalController {
 
       if (!identityFile) {
         return res.status(400).json({
-          success: false,
           message: "Foto KTP wajib diunggah",
         });
       }
@@ -134,7 +127,6 @@ class RentalController {
 
       if (metodePembayaran === "transfer" && !transferFile) {
         return res.status(400).json({
-          success: false,
           message: "Bukti transfer wajib diunggah",
         });
       }
@@ -155,7 +147,6 @@ class RentalController {
       );
 
       return res.status(201).json({
-        success: true,
         message: "Pengajuan penyewaan berhasil dibuat",
         data: rental,
       });
@@ -178,7 +169,6 @@ class RentalController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id rental tidak valid",
         });
       }
@@ -197,7 +187,6 @@ class RentalController {
       }
 
       return res.json({
-        success: true,
         message: "Pengajuan penyewaan berhasil dibatalkan",
         data: { id_rental: id },
       });
@@ -212,7 +201,6 @@ class RentalController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id rental tidak valid",
         });
       }
@@ -221,7 +209,6 @@ class RentalController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -234,7 +221,6 @@ class RentalController {
       );
 
       return res.json({
-        success: true,
         message: `Status rental berhasil diubah menjadi ${rental.status}`,
         data: rental,
       });
@@ -249,7 +235,6 @@ class RentalController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id rental tidak valid",
         });
       }
@@ -258,7 +243,6 @@ class RentalController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -280,7 +264,6 @@ class RentalController {
               : "Pengembalian berhasil diproses, sesuaikan stok untuk barang rusak";
 
       return res.json({
-        success: true,
         message,
         data: rental,
       });
@@ -295,7 +278,6 @@ class RentalController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -304,7 +286,6 @@ class RentalController {
       const rental = await payQr(validation.data.qr_code_payload);
 
       return res.json({
-        success: true,
         message: "Pembayaran berhasil dikonfirmasi",
         data: rental,
       });
@@ -323,7 +304,6 @@ class RentalController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id rental tidak valid",
         });
       }
@@ -332,7 +312,6 @@ class RentalController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -344,7 +323,6 @@ class RentalController {
       );
 
       return res.json({
-        success: true,
         message:
           replacement.status === "Completed"
             ? "Penggantian barang hilang berhasil diselesaikan"

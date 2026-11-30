@@ -97,10 +97,6 @@ async function findApplicationRow(
   return rows[0] ? toApplication(rows[0]) : null;
 }
 
-/**
- * Mengambil data pengajuan milik pengguna yang sedang login.
- * Mengembalikan null jika pengguna tidak ditemukan.
- */
 export async function getMyApplication(
   userId: number,
 ): Promise<AdminApplication | null> {
@@ -114,10 +110,6 @@ export async function getMyApplication(
   return rows[0] ? toApplication(rows[0]) : null;
 }
 
-/**
- * Membuat pengajuan menjadi admin.
- * Hanya customer yang belum pernah mengajukan atau pernah ditolak.
- */
 export async function applyForAdmin(
   userId: number,
 ): Promise<AdminApplication> {
@@ -170,9 +162,6 @@ export async function applyForAdmin(
   return toApplication(application);
 }
 
-/**
- * Daftar seluruh pengajuan (khusus admin), dengan filter status dan pagination.
- */
 export async function findApplications(
   query: AdminApplicationQueryInput,
 ): Promise<AdminApplicationListResult> {
@@ -213,20 +202,12 @@ export async function findApplications(
   };
 }
 
-/**
- * Detail pengajuan berdasarkan id_user pemohon.
- * Mengembalikan null jika pengguna belum pernah mengajukan.
- */
 export async function findApplicationById(
   id: number,
 ): Promise<AdminApplication | null> {
   return findApplicationRow(id);
 }
 
-/**
- * Memproses keputusan admin (setujui/tolak) dalam satu transaksi
- * dengan row locking agar dua admin tidak dapat memproses bersamaan.
- */
 export async function reviewApplication(
   applicantId: number,
   reviewer: AuthUser,

@@ -552,7 +552,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Ada pesan validasi', function () { pm.expect(pm.response.json().success).to.eql(false); });"
+                  "pm.test('Ada pesan validasi', function () { pm.expect(pm.response.json().error).to.be.an('array').that.is.not.empty; });"
                 ]
               }
             }
@@ -2515,7 +2515,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Token lama memperoleh akses admin', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                  "pm.test('Token lama memperoleh akses admin', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
                 ]
               }
             }

@@ -66,12 +66,6 @@ const descriptionField = z.preprocess(
     .optional(),
 );
 
-/**
- * Harga asli bersifat opsional saat create/update agar form lama tetap
- * berjalan. Barang dengan original_price NULL tidak dapat dipakai pada
- * transaksi baru sampai Admin mengisinya (divalidasi saat rental dibuat).
- * Jika field tidak dikirim saat update, nilai lama dipertahankan.
- */
 const optionalMoneyField = z.preprocess(
   emptyToUndefined,
   moneyField.optional(),

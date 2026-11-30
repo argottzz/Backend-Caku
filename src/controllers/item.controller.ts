@@ -22,7 +22,6 @@ class ItemController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Parameter tidak valid",
           error: validation.error.issues,
         });
@@ -31,7 +30,6 @@ class ItemController {
       const result = await findItems(validation.data);
 
       return res.json({
-        success: true,
         message: "Daftar item berhasil diambil",
         data: result.items,
         pagination: result.pagination,
@@ -47,7 +45,6 @@ class ItemController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id item tidak valid",
         });
       }
@@ -56,13 +53,11 @@ class ItemController {
 
       if (!item) {
         return res.status(404).json({
-          success: false,
           message: "Item tidak ditemukan",
         });
       }
 
       return res.json({
-        success: true,
         message: "Detail item berhasil diambil",
         data: item,
       });
@@ -79,7 +74,6 @@ class ItemController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -91,7 +85,6 @@ class ItemController {
 
       if (!categoryIsValid) {
         return res.status(404).json({
-          success: false,
           message: "Kategori tidak ditemukan",
         });
       }
@@ -103,7 +96,6 @@ class ItemController {
       const item = await createItem(validation.data, savedImage);
 
       return res.status(201).json({
-        success: true,
         message: "Item berhasil ditambahkan",
         data: item,
       });
@@ -124,7 +116,6 @@ class ItemController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id item tidak valid",
         });
       }
@@ -133,7 +124,6 @@ class ItemController {
 
       if (!validation.success) {
         return res.status(400).json({
-          success: false,
           message: "Data tidak valid",
           error: validation.error.issues,
         });
@@ -143,7 +133,6 @@ class ItemController {
 
       if (!existing) {
         return res.status(404).json({
-          success: false,
           message: "Item tidak ditemukan",
         });
       }
@@ -154,7 +143,6 @@ class ItemController {
 
       if (!categoryIsValid) {
         return res.status(404).json({
-          success: false,
           message: "Kategori tidak ditemukan",
         });
       }
@@ -171,7 +159,6 @@ class ItemController {
         }
 
         return res.status(404).json({
-          success: false,
           message: "Item tidak ditemukan",
         });
       }
@@ -181,7 +168,6 @@ class ItemController {
       }
 
       return res.json({
-        success: true,
         message: "Item berhasil diperbarui",
         data: updated,
       });
@@ -200,7 +186,6 @@ class ItemController {
 
       if (id === null) {
         return res.status(400).json({
-          success: false,
           message: "Id item tidak valid",
         });
       }
@@ -209,7 +194,6 @@ class ItemController {
 
       if (!existing) {
         return res.status(404).json({
-          success: false,
           message: "Item tidak ditemukan",
         });
       }
@@ -221,7 +205,6 @@ class ItemController {
       }
 
       return res.json({
-        success: true,
         message: "Item berhasil dihapus",
         data: { id_items: id },
       });

@@ -5,9 +5,6 @@ import { env } from "../config/env.ts";
 
 const { Pool, types } = pg;
 
-// DATE (OID 1082) dipertahankan sebagai string "YYYY-MM-DD"
-// agar tidak bergeser akibat konversi zona waktu.
-// NUMERIC tetap berupa string agar perhitungan uang dilakukan dalam satuan sen.
 types.setTypeParser(1082, (value) => value);
 
 if (!env.db.password) {
@@ -23,7 +20,6 @@ const pool = new Pool({
   password: env.db.password,
   database: env.db.database,
 
-  // SSL untuk koneksi PostgreSQL Aiven
   ssl: {
     ca: readFileSync(
       resolve(process.cwd(), "certs", "ca.pem"),
@@ -37,10 +33,6 @@ const pool = new Pool({
   connectionTimeoutMillis: 10_000,
 });
 
-/**
- * Menjalankan beberapa query dalam satu transaksi.
- * COMMIT jika berhasil, ROLLBACK jika terjadi error.
- */
 export async function withTransaction<T>(
   handler: (client: pg.PoolClient) => Promise<T>,
 ): Promise<T> {

@@ -1,12 +1,6 @@
--- ============================================================
--- Struktur database Caku (aplikasi_caku)
--- Salinan acuan DDL. Jangan mengubah tanpa persetujuan.
--- ============================================================
 
--- JENIS ROLE
 CREATE TYPE role_type AS ENUM ('admin', 'customer');
 
--- STATUS PENYEWAAN
 CREATE TYPE rental_status AS ENUM (
     'pending',
     'approved',
@@ -16,7 +10,6 @@ CREATE TYPE rental_status AS ENUM (
     'awaiting_payment'
 );
 
--- KONDISI PENGEMBALIAN
 CREATE TYPE return_condition AS ENUM (
     'Baik',
     'Rusak',
@@ -31,14 +24,11 @@ CREATE TABLE users (
     role role_type DEFAULT 'customer' NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-    -- Foto profil (customer dan admin). NULL berarti belum ada foto.
     profile_image TEXT,
     profile_image_public_id VARCHAR(255),
 
-    -- Nomor telepon Customer (boleh NULL untuk akun lama).
     phone_number VARCHAR(20),
 
-    -- Status pengajuan menjadi admin. NULL berarti belum pernah mengajukan.
     admin_application_status VARCHAR(20),
     admin_application_date TIMESTAMP,
     admin_reviewed_at TIMESTAMP,
@@ -51,7 +41,6 @@ CREATE TABLE users (
             OR admin_application_status IN ('pending', 'approved', 'rejected')
         ),
 
-    -- Menjaga konsistensi antara status pengajuan, data pemeriksaan, dan role.
     CONSTRAINT chk_users_admin_application_data
         CHECK (
             (
@@ -108,8 +97,6 @@ CREATE TABLE items (
     harga_sewa_harian NUMERIC(12,2) NOT NULL,
     denda_harian NUMERIC(12,2) NOT NULL,
 
-    -- Harga asli barang untuk penggantian jika hilang.
-    -- NULL berarti belum diisi Admin; barang belum boleh disewakan.
     original_price NUMERIC(12,2),
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -170,7 +157,6 @@ CREATE TABLE rental_details (
     harga_perhari NUMERIC(12,2) NOT NULL,
     denda_perhari NUMERIC(12,2) NOT NULL,
 
-    -- Snapshot harga asli barang saat rental dibuat.
     original_price_at_rental NUMERIC(12,2),
 
     CONSTRAINT fk_rental_details_rentals
@@ -204,7 +190,6 @@ CREATE TABLE rental_details (
         )
 );
 
--- Kewajiban penggantian barang hilang. Satu rental maksimal satu catatan.
 CREATE TABLE rental_replacements (
     id_replacement INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_rental INTEGER NOT NULL,
@@ -269,7 +254,6 @@ ON rental_details (id_items);
 CREATE INDEX idx_rental_replacements_status
 ON rental_replacements (status);
 
--- Pengaturan aplikasi (key-value), dipakai untuk data rekening pembayaran.
 CREATE TABLE app_settings (
     key VARCHAR(50) PRIMARY KEY,
     value TEXT NOT NULL,
