@@ -32,8 +32,9 @@ Dibangun dengan **Node.js + Express 5 + TypeScript + PostgreSQL**.
 
 ## Menjalankan
 
-1. Siapkan database PostgreSQL bernama `aplikasi_caku` menggunakan `database/schema.sql`.
-   Untuk database yang sudah ada, jalankan migration di `database/migrations/` secara berurutan.
+1. Siapkan database PostgreSQL bernama `aplikasi_caku` beserta seluruh tabelnya.
+   Folder kerja ini tidak menyertakan berkas DDL, sehingga struktur tabel mengikuti
+   database yang sedang berjalan.
 2. Salin `.env.example` menjadi `.env` lalu sesuaikan kredensial database, `JWT_SECRET`, dan `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET`.
 3. Jalankan:
 
@@ -65,12 +66,9 @@ Akun seed:
 ## Struktur
 
 ```
-database/schema.sql        DDL acuan (termasuk kolom pengajuan admin, foto profil,
-                           harga asli, snapshot, dan rental_replacements)
-database/migrations/       Migration inkremental, idempotent
 docs/API.md               Dokumentasi endpoint
-postman/                  Koleksi dan environment Postman
 tests/                    Unit test (node:test via tsx)
+tests/fixtures/           Gambar contoh untuk verifikasi unggah
 src/
   app.ts                  Konfigurasi Express
   server.ts               Entry point
@@ -93,7 +91,8 @@ src/
 Seluruh endpoint, format response, aturan bisnis, dan status code dijelaskan di
 [`docs/API.md`](docs/API.md).
 
-Pengujian manual dapat menggunakan koleksi Postman di `postman/`.
+Pengujian manual dapat menggunakan Postman dengan membuat request sendiri mengikuti
+`docs/API.md`; repo ini tidak menyertakan koleksi siap impor.
 
 ## Alur Status
 

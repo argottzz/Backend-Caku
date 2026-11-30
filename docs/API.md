@@ -44,15 +44,10 @@ Akun seed (dapat diubah di `.env`):
 | admin    | `admin@caku.test`    | `AdminCaku123!`     |
 | customer | `customer@caku.test` | `CustomerCaku123!`  |
 
-Untuk database yang sudah berjalan, perubahan struktur terbaru diterapkan dengan
-migration di `database/migrations/` secara berurutan:
-
-- `001_add_admin_application_columns.sql` — kolom pengajuan admin.
-- `002_add_profile_image_and_item_replacement.sql` — kolom foto profil, harga asli,
-  snapshot harga asli pada detail rental, dan tabel `rental_replacements`.
-
-Keduanya idempotent. Migration 002 **sudah dijalankan** pada database yang
-digunakan saat implementasi; tidak ada data lama yang diisi otomatis.
+Folder kerja ini tidak menyertakan berkas DDL maupun migration. Struktur tabel
+mengikuti database PostgreSQL yang sedang berjalan, termasuk kolom pengajuan admin,
+foto profil, harga asli barang, snapshot harga asli pada detail rental, dan tabel
+`rental_replacements`. Tidak ada data lama yang diisi otomatis.
 
 ---
 
@@ -1141,7 +1136,7 @@ ini. Nilai lain tetap diterima selama berupa teks 1–50 karakter. Pembatasan
 ketat sengaja dihindari karena:
 
 - kategori yang sudah ada dapat memiliki ikon di luar daftar;
-- penambahan ikon baru cukup mengubah daftar ini tanpa migration;
+- penambahan ikon baru cukup mengubah daftar ini tanpa mengubah struktur database;
 - `grid_view` tetap menjadi default kolom di database.
 
 Konsekuensinya, aplikasi perlu menyediakan ikon cadangan untuk `icon_name`
@@ -1238,18 +1233,18 @@ Perubahan langsung terlihat pada `GET /api/settings/payment`.
 
 ---
 
-## 7. Pengujian dengan Postman
+## 7. Pengujian Manual
 
-1. Import `postman/Caku.postman_collection.json`.
-2. Import `postman/Caku.postman_environment.json` lalu pilih environment **Caku Local**.
-3. Jalankan server (`npm run dev`) dan seed (`npm run seed`).
-4. Jalankan collection dengan Collection Runner sesuai urutan folder.
+Repo ini tidak menyertakan koleksi Postman. Request dibuat sendiri mengikuti
+endpoint pada dokumen ini:
 
-Koleksi menyimpan token dan id secara otomatis ke collection variable.
-Fixture gambar tersedia di `postman/fixtures/`.
+1. Jalankan server (`npm run dev`) dan seed (`npm run seed`).
+2. Ambil token lewat `POST /api/auth/login`, lalu kirim sebagai
+   `Authorization: Bearer <token>` pada endpoint yang membutuhkan autentikasi.
+3. Gambar contoh untuk menguji unggah tersedia di `tests/fixtures/`.
 
-Folder **Pengajuan Admin** membuat akun pemohon baru, lalu menjalankan alur
-ajukan → tolak → ajukan ulang → setujui sehingga akun seed tidak berubah role.
+Alur **Pengajuan Admin** sebaiknya diuji dengan akun pemohon baru, lalu dijalankan
+ajukan → tolak → ajukan ulang → setujui, sehingga akun seed tidak berubah role.
 
 ### 7.1 Pengujian otomatis fitur baru
 
@@ -1270,7 +1265,7 @@ snapshot, kegagalan database yang disimulasikan, lalu membersihkan data uji.
 
 ### 7.2 Menangani transaksi lama tanpa snapshot
 
-Rental yang dibuat sebelum migration 002 memiliki
+Rental yang dibuat sebelum kolom snapshot ditambahkan memiliki
 `rental_details.original_price_at_rental = NULL`. Jika dikembalikan dengan
 kondisi `Hilang`:
 

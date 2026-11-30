@@ -104,7 +104,7 @@ function profileForm(extra: Record<string, string> = {}): FormData {
   const form = new FormData();
   form.append(
     "profile_image",
-    fixtureBlob("postman/fixtures/item.png"),
+    fixtureBlob("tests/fixtures/item.png"),
     "profile.png",
   );
 
@@ -146,12 +146,12 @@ function rentalForm(
   form.append("items", JSON.stringify(items));
   form.append(
     "bukti_transfer",
-    fixtureBlob("postman/fixtures/bukti-transfer.png"),
+    fixtureBlob("tests/fixtures/bukti-transfer.png"),
     "bukti-transfer.png",
   );
   form.append(
     "identity_image",
-    fixtureBlob("postman/fixtures/item.png"),
+    fixtureBlob("tests/fixtures/item.png"),
     "identity.png",
   );
   return form;
@@ -836,7 +836,7 @@ async function main() {
     form.append("items", JSON.stringify([{ id_items: itemA, jumlah: 1 }]));
     form.append(
       "identity_image",
-      fixtureBlob("postman/fixtures/item.png"),
+      fixtureBlob("tests/fixtures/item.png"),
       "identity.png",
     );
 
@@ -857,7 +857,7 @@ async function main() {
     form.append("items", JSON.stringify([{ id_items: itemA, jumlah: 1 }]));
     form.append(
       "bukti_transfer",
-      fixtureBlob("postman/fixtures/bukti-transfer.png"),
+      fixtureBlob("tests/fixtures/bukti-transfer.png"),
       "bukti-transfer.png",
     );
 
@@ -1010,7 +1010,7 @@ async function main() {
     form.append("items", JSON.stringify([{ id_items: itemA, jumlah: 1 }]));
     form.append(
       "identity_image",
-      fixtureBlob("postman/fixtures/item.png"),
+      fixtureBlob("tests/fixtures/item.png"),
       "identity.png",
     );
 
