@@ -13,7 +13,31 @@ app.use(
     crossOriginResourcePolicy: { policy: "cross-origin" },
   }),
 );
-app.use(cors({ origin: env.corsOrigins }));
+const allowedOrigins = new Set(env.corsOrigins);
+
+function isAllowedOrigin(origin: string | undefined): boolean {
+  if (!origin) return true; // non-browser / same-origin requests
+  if (allowedOrigins.has(origin)) return true;
+  // Izinkan semua origin localhost/127.0.0.1 untuk pengembangan lokal
+  // (flutter run -d chrome memakai port acak), agar tidak perlu --web-port.
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    return true;
+  }
+  return false;
+}
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (isAllowedOrigin(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Origin tidak diizinkan oleh CORS"));
+      }
+    },
+    credentials: true,
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
