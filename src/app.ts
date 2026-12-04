@@ -1,12 +1,26 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import swaggerUi from "swagger-ui-express";
+import { swaggerSpec } from "./config/swagger.ts";
 import { env } from "./config/env.ts";
 import { errorHandler } from "./middlewares/error.middleware.ts";
 import { notFoundHandler } from "./middlewares/not-found.middleware.ts";
 import routes from "./routes/index.ts";
 
 const app = express();
+
+// Swagger UI documentation endpoint
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customCss: ".swagger-ui .topbar { display: none }",
+  customSiteTitle: "CAKU API Documentation",
+}));
+
+// Serve raw swagger JSON at /api-docs.json
+app.get("/api-docs.json", (req, res) => {
+  res.setHeader("Content-Type", "application/json");
+  res.send(swaggerSpec);
+});
 
 app.use(
   helmet({
@@ -44,6 +58,27 @@ app.use(express.urlencoded({ extended: true }));
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
+
+/**
+ * @swagger
+ * /api/health:
+ *   get:
+ *     tags:
+ *       - Health Check
+ *     summary: Memeriksa status server
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Server berjalan normal
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: ok
+ */
 
 app.use("/api", routes);
 app.use(notFoundHandler);
